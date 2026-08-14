@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="CVZeroWidthBug.MainPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CVZeroWidthBug"
+             Title="CollectionView Zero-Width Bug Repro">
+
+    <!--
+        Repro: on iOS with the default CollectionViewHandler2 (MAUI 10), the colored preview bar in
+        some cards renders with zero width and is invisible, while others render correctly -
+        deterministically, always the same cards on every run, even though ALL of them fit on
+        screen with no scrolling required. Data is identical for every card (only the label text
+        and colors differ) - this is a rendering bug, not a data or layout-declaration bug: the
+        legacy .NET 9 CollectionViewHandler does not exhibit it (toggle in MauiProgram.cs).
+    -->
+    <CollectionView x:Name="CardsCollectionView"
+                     ItemsSource="{Binding Items}"
+                     SelectionMode="None">
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="20,20,20,10">
+                <Label Text="Every card below should show a colored preview bar under its title."
+                       FontSize="16" />
+                <Label Text="On iOS with CollectionViewHandler2, some bars are missing (zero width) - always the same cards on every run, with no scrolling involved."
+                       FontSize="13"
+                       TextColor="Gray"
+                       Margin="0,4,0,0" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="local:CardItem">
+                <local:ReproCard Margin="16,0,16,16"
+                                  HeadingText="{Binding Name}"
+                                  BodyText="{Binding Name, StringFormat='item: {0}'}"
+                                  ImageSource="{Binding ImageSource}"
+                                  PreviewColors="{Binding PreviewColors}"
+                                  ShowPreviewColors="True" />
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+
+</ContentPage>
